@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐢 龟兔赛跑 🐰</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 800px;
+            width: 90%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .race-track {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, #90EE90 0%, #228B22 100%);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 50px;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            background: repeating-linear-gradient(
+                45deg,
+                #000,
+                #000 10px,
+                #fff 10px,
+                #fff 20px
+            );
+        }
+
+        .finish-label {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            writing-mode: vertical-rl;
+            color: #000;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .character {
+            position: absolute;
+            font-size: 40px;
+            transition: left 0.3s ease;
+            user-select: none;
+        }
+
+        .turtle {
+            bottom: 60px;
+            left: 50px;
+        }
+
+        .rabbit {
+            bottom: 120px;
+            left: 50px;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            color: #333;
+            min-height: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-turtle, .progress-rabbit {
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 14px;
+            color: white;
+        }
+
+        .progress-turtle {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            width: 0%;
+            float: left;
+        }
+
+        .progress-rabbit {
+            background: linear-gradient(to right, #FF9800, #F57C00);
+            width: 0%;
+            float: right;
+        }
+
+        .event-log {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 100px;
+            overflow-y: auto;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .event-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .moving {
+            animation: bounce 0.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🐢 龟兔赛跑 🐰</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-turtle" id="progressTurtle">🐢 <span id="turtlePct">0%</span></div>
+            <div class="progress-rabbit" id="progressRabbit"><span id="rabbitPct">0%</span> 🐰</div>
+        </div>
+
+        <div class="race-track" id="raceTrack">
+            <div class="finish-line"></div>
+            <div class="finish-label">终点</div>
+            <div class="character turtle" id="turtle">🐢</div>
+            <div class="character rabbit" id="rabbit">🐰</div>
+        </div>
+
+        <div class="status" id="status">选择你的角色，点击开始！</div>
+
+        <div class="controls">
+            <button class="btn" id="btnTurtle" onclick="selectCharacter('turtle')">🐢 选择乌龟</button>
+            <button class="btn" id="btnRabbit" onclick="selectCharacter('rabbit')">🐰 选择兔子</button>
+            <button class="btn" id="btnStart" onclick="startGame()" disabled>🏁 开始比赛</button>
+            <button class="btn" id="btnMove" onclick="move()" disabled>🏃 前进 (空格)</button>
+        </div>
+
+        <div class="event-log" id="eventLog">
+            <div class="event-item">📝 欢迎来到龟兔赛跑！</div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        let selectedCharacter = null;
+        let gameStarted = false;
+        let gameOver = false;
+        
+        const turtlePos = { x: 50 };
+        const rabbitPos = { x: 50 };
+        const trackLength = 700; // 赛道长度
+        const finishLine = trackLength;
+
+        // DOM元素
+        const turtle = document.getElementById('turtle');
+        const rabbit = document.getElementById('rabbit');
+        const status = document.getElementById('status');
+        const progressTurtle = document.getElementById('progressTurtle');
+        const progressRabbit = document.getElementById('progressRabbit');
+        const turtlePct = document.getElementById('turtlePct');
+        const rabbitPct = document.getElementById('rabbitPct');
+        const eventLog = document.getElementById('eventLog');
+        const btnStart = document.getElementById('btnStart');
+        const btnMove = document.getElementById('btnMove');
+
+        // 选择角色
+        function selectCharacter(char) {
+            if (gameStarted) return;
+            
+            selectedCharacter = char;
+            status.textContent = `你选择了${char === 'turtle' ? '🐢 乌龟' : '🐰 兔子'}！点击开始比赛`;
+            btnStart.disabled = false;
+            
+            // 高亮选中的角色
+            if (char === 'turtle') {
+                turtle.style.transform = 'scale(1.2)';
+                rabbit.style.transform = 'scale(1)';
+                btnTurtle.style.background = '#45a049';
+                btnRabbit.style.background = '#4CAF50';
+            } else {
+                turtle.style.transform = 'scale(1)';
+                rabbit.style.transform = 'scale(1.2)';
+                btnRabbit.style.background = '#45a049';
+                btnTurtle.style.background = '#4CAF50';
+            }
+        }
+
+        // 开始游戏
+        function startGame() {
+            if (!selectedCharacter) {
+                status.textContent = '请先选择一个角色！';
+                return;
+            }
+
+            gameStarted = true;
+            gameOver = false;
+            
+            // 重置位置
+            turtlePos.x = 50;
+            rabbitPos.x = 50;
+            updatePositions();
+            
+            status.textContent = '比赛开始！按空格键前进！';
+            btnStart.disabled = true;
+            btnMove.disabled = false;
+            document.getElementById('btnTurtle').disabled = true;
+            document.getElementById('btnRabbit').disabled = true;
+
+            logEvent('🏁 比赛开始！');
+
+            // 如果选择兔子，启动AI
+            if (selectedCharacter === 'rabbit') {
+                startRabbitAI();
+            }
+        }
+
+        // 玩家移动
+        function move() {
+            if (!gameStarted || gameOver) return;
+
+            if (selectedCharacter === 'turtle') {
+                // 乌龟移动慢但稳定
+                turtlePos.x += 20 + Math.random() * 10;
+                logEvent('🐢 乌龟稳步前进');
+            } else {
+                // 兔子移动快
+                rabbitPos.x += 40 + Math.random() * 20;
+                logEvent('🐰 兔子飞速前进！');
+            }
+
+            updatePositions();
+            checkWin();
+        }
+
+        // AI兔子逻辑
+        function startRabbitAI() {
+            let sleepChance = 0;
+            let isSleeping = false;
+
+            const aiInterval = setInterval(() => {
+                if (gameOver || selectedCharacter !== 'turtle') {
+                    clearInterval(aiInterval);
+                    return;
+                }
+
+                // 随机决定是否睡觉
+                if (!isSleeping && Math.random() < 0.1) {
+                    isSleeping = true;
+                    sleepChance = Math.floor(Math.random() * 5) + 3;
+                    logEvent(`💤 兔子困了，要睡${sleepChance}秒`);
+                    status.textContent = '💤 兔子正在睡觉...';
+                }
+
+                if (isSleeping) {
+                    sleepChance--;
+                    if (sleepChance <= 0) {
+                        isSleeping = false;
+                        logEvent('⏰ 兔子睡醒了！');
+                        status.textContent = '继续比赛！';
+                    }
+                } else {
+                    // 兔子移动
+                    rabbitPos.x += 30 + Math.random() * 30;
+                    updatePositions();
+                    checkWin();
+                }
+            }, 1000);
+        }
+
+        // 更新位置
+        function updatePositions() {
+            turtle.style.left = turtlePos.x + 'px';
+            rabbit.style.left = rabbitPos.x + 'px';
+
+            // 更新进度条
+            const turtlePct = Math.min(100, Math.floor((turtlePos.x - 50) / (finishLine - 50) * 100);
+            const rabbitPct = Math.min(100, Math.floor((rabbitPos.x - 50) / (finishLine - 50) * 100);
+            
+            progressTurtle.style.width = turtlePct + '%';
+            progressRabbit.style.width = rabbitPct + '%';
+            
+            document.getElementById('turtlePct').textContent = turtlePct + '%';
+            document.getElementById('rabbitPct').textContent = rabbitPct + '%';
+        }
+
+        // 检查胜利
+        function checkWin() {
+            let winner = null;
+
+            if (turtlePos.x >= finishLine) {
+                winner = 'turtle';
+            } else if (rabbitPos.x >= finishLine) {
+                winner = 'rabbit';
+            }
+
+            if (winner) {
+                gameOver = true;
+                btnMove.disabled = true;
+
+                if (winner === selectedCharacter) {
+                    status.textContent = '🎉 恭喜你赢了！';
+                    logEvent('🏆 ' + (winner === 'turtle' ? '乌龟' : '兔子') + '获胜！');
+                } else {
+                    status.textContent = '😢 你输了，下次加油！';
+                    logEvent('😢 ' + (winner === 'turtle' ? '乌龟' : '兔子') + '获胜！');
+                }
+
+                if (winner === 'turtle') {
+                    turtle.classList.add('moving');
+                } else {
+                    rabbit.classList.add('moving');
+                }
+            }
+        }
+
+        // 日志
+        function logEvent(msg) {
+            const div = document.createElement('div');
+            div.className = 'event-item';
+            div.textContent = msg;
+            eventLog.insertBefore(div, eventLog.firstChild);
+            
+            // 保持最近20条
+            while (eventLog.children.length > 20) {
+                eventLog.removeChild(eventLog.lastChild);
+            }
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !btnMove.disabled) {
+                e.preventDefault();
+                move();
+            }
+        });
+
+        // 触摸支持
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            if (touchEndY < touchStartY - 50 && !btnMove.disabled) {
+                move();
+            }
+        });
+    </script>
+</body>
+</html>
