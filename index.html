@@ -3,404 +3,710 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🐢 龟兔赛跑 🐰</title>
+    <title>🐢 龟赛跑 🐰 - 完整版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* ... (保持之前的CSS，添加新样式) ... */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --success: #4CAF50;
+            --danger: #f5576c;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            font-family: 'Nunito', sans-serif;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 107, 107, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(78, 205, 196, 0.3) 0%, transparent 50%),
+                linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            background-size: 60px 60px;
+            animation: scrollBackground 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scrollBackground {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
         }
 
         .game-container {
-            background: white;
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            max-width: 800px;
-            width: 90%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1000px;
+            width: 95%;
+            animation: fadeInUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         h1 {
-            text-align: center;
-            color: #333;
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin-bottom: 20px;
-        }
-
-        .race-track {
-            position: relative;
-            width: 100%;
-            height: 300px;
-            background: linear-gradient(to bottom, #90EE90 0%, #228B22 100%);
-            border-radius: 10px;
-            margin: 20px 0;
-            overflow: hidden;
-        }
-
-        .finish-line {
-            position: absolute;
-            right: 50px;
-            top: 0;
-            bottom: 0;
-            width: 10px;
-            background: repeating-linear-gradient(
-                45deg,
-                #000,
-                #000 10px,
-                #fff 10px,
-                #fff 20px
-            );
-        }
-
-        .finish-label {
-            position: absolute;
-            right: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            writing-mode: vertical-rl;
-            color: #000;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .character {
-            position: absolute;
-            font-size: 40px;
-            transition: left 0.3s ease;
-            user-select: none;
-        }
-
-        .turtle {
-            bottom: 60px;
-            left: 50px;
-        }
-
-        .rabbit {
-            bottom: 120px;
-            left: 50px;
-        }
-
-        .controls {
             text-align: center;
-            margin: 20px 0;
         }
 
-        .btn {
-            background: #4CAF50;
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 18px;
-            border-radius: 10px;
+        /* 难度选择器 */
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 12px 24px;
+            border: 3px solid var(--primary);
+            background: white;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 16px;
             cursor: pointer;
-            margin: 0 10px;
-            transition: transform 0.2s, background 0.2s;
+            transition: all 0.3s ease;
         }
 
-        .btn:hover {
-            background: #45a049;
-            transform: scale(1.05);
+        .difficulty-btn.selected {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
         }
 
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .status {
-            text-align: center;
+        /* 统计面板 */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
             margin: 20px 0;
-            font-size: 18px;
-            color: #333;
-            min-height: 30px;
         }
 
-        .progress-bar {
-            width: 100%;
-            height: 30px;
-            background: #f0f0f0;
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(78, 205, 196, 0.1) 100%);
+            padding: 15px;
             border-radius: 15px;
-            overflow: hidden;
-            margin: 20px 0;
+            text-align: center;
+            border: 2px solid rgba(255, 107, 107, 0.2);
         }
 
-        .progress-turtle, .progress-rabbit {
-            height: 100%;
-            transition: width 0.3s ease;
+        .stat-value {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 成就系统 */
+        .achievements-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .achievement-item {
             display: flex;
             align-items: center;
-            padding: 0 10px;
-            font-size: 14px;
-            color: white;
+            padding: 10px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .achievement-item.unlocked {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.2) 0%, rgba(255, 230, 109, 0.1) 100%);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        .achievement-info {
+            flex: 1;
+        }
+
+        .achievement-name {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .achievement-desc {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        /* 进度条优化 */
+        .progress-bar {
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            border-radius: 50px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.15);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+        }
+
+        .progress-inner {
+            height: 100%;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: 700;
+            will-change: width;
         }
 
         .progress-turtle {
-            background: linear-gradient(to right, #4CAF50, #45a049);
-            width: 0%;
+            background: linear-gradient(135deg, var(--success) 0%, #45a049 100%);
+            color: white;
             float: left;
         }
 
         .progress-rabbit {
-            background: linear-gradient(to right, #FF9800, #F57C00);
-            width: 0%;
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            color: white;
             float: right;
         }
 
-        .event-log {
-            background: #f9f9f9;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 20px;
-            max-height: 100px;
-            overflow-y: auto;
-            font-size: 14px;
-            color: #666;
+        /* 跑道 */
+        .race-track {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: 
+                linear-gradient(to bottom, #90EE90 0%, #228B22 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(255, 255, 255, 0.05) 20px, rgba(255, 255, 255, 0.05) 21px);
+            background-blend-mode: overlay;
+            border-radius: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 8px 24px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
         }
 
-        .event-item {
-            padding: 5px 0;
-            border-bottom: 1px solid #eee;
+        .character {
+            position: absolute;
+            font-size: 60px;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.3));
+            will-change: transform;
+            z-index: 10;
         }
 
-        @keyframes bounce {
+        .turtle { bottom: 60px; left: 50px; }
+        .rabbit { bottom: 120px; left: 50px; }
+
+        .moving { animation: hop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        @keyframes hop {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            50% { transform: translateY(-25px); }
         }
 
-        .moving {
-            animation: bounce 0.5s infinite;
+        .winner { animation: celebrate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.15) rotate(-8deg); }
+            50% { transform: scale(1.3) rotate(8deg); }
+            75% { transform: scale(1.15) rotate(-8deg); }
+        }
+
+        .sleeping { opacity: 0.6; }
+
+        /* 按钮 */
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* 隐藏类 */
+        .hidden { display: none !important; }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 10px; }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s linear infinite;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
     <div class="game-container">
-        <h1>🐢 龟兔赛跑 🐰</h1>
-        
-        <div class="progress-bar">
-            <div class="progress-turtle" id="progressTurtle">🐢 <span id="turtlePct">0%</span></div>
-            <div class="progress-rabbit" id="progressRabbit"><span id="rabbitPct">0%</span> 🐰</div>
+        <h1>🐢 龟赛跑 🐰</h1>
+
+        <!-- 主菜单 -->
+        <div id="mainMenu">
+            <h2 style="text-align: center; margin-bottom: 20px; font-family: 'Fredoka One', cursive;">选择难度</h2>
+            <div class="difficulty-selector">
+                <button class="difficulty-btn selected" data-difficulty="easy" onclick="selectDifficulty('easy')">🌱 简单</button>
+                <button class="difficulty-btn" data-difficulty="normal" onclick="selectDifficulty('normal')">🎯 普通</button>
+                <button class="difficulty-btn" data-difficulty="hard" onclick="selectDifficulty('hard')">🔥 困难</button>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <button class="btn" onclick="startGame()" style="font-size: 24px; padding: 20px 60px;">🏁 开始比赛</button>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalGames">0</div>
+                    <div class="stat-label">总局数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="wins">0</div>
+                    <div class="stat-label">获胜</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="winRate">0%</div>
+                    <div class="stat-label">胜率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="bestTime">--</div>
+                    <div class="stat-label">最佳时间</div>
+                </div>
+            </div>
+
+            <div class="achievements-panel">
+                <h3 style="font-family: 'Fredoka One', cursive; margin-bottom: 15px;">🏆 成就</h3>
+                <div id="achievementsList"></div>
+            </div>
         </div>
 
-        <div class="race-track" id="raceTrack">
-            <div class="finish-line"></div>
-            <div class="finish-label">终点</div>
-            <div class="character turtle" id="turtle">🐢</div>
-            <div class="character rabbit" id="rabbit">🐰</div>
-        </div>
+        <!-- 游戏区域 -->
+        <div id="gameArea" class="hidden">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <span style="font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--primary);">⏱️ </span>
+                <span id="gameTime" style="font-family: 'Fredoka One', cursive; font-size: 24px;">0.0s</span>
+            </div>
 
-        <div class="status" id="status">选择你的角色，点击开始！</div>
+            <div class="progress-bar">
+                <div class="progress-inner progress-turtle" id="progressTurtle">🐢 <span id="turtlePct">0%</span></div>
+                <div class="progress-inner progress-rabbit" id="progressRabbit"><span id="rabbitPct">0%</span> 🐰</div>
+            </div>
 
-        <div class="controls">
-            <button class="btn" id="btnTurtle" onclick="selectCharacter('turtle')">🐢 选择乌龟</button>
-            <button class="btn" id="btnRabbit" onclick="selectCharacter('rabbit')">🐰 选择兔子</button>
-            <button class="btn" id="btnStart" onclick="startGame()" disabled>🏁 开始比赛</button>
-            <button class="btn" id="btnMove" onclick="move()" disabled>🏃 前进 (空格)</button>
-        </div>
+            <div class="race-track" id="raceTrack">
+                <div style="position: absolute; right: 50px; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(45deg, #000, #000 10px, #fff 10px, #fff 20px);"></div>
+                <div style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; color: #000; font-weight: 900; font-family: 'Fredoka One', cursive;">终点</div>
+                <div class="character turtle" id="turtle">🐢</div>
+                <div class="character rabbit" id="rabbit">🐰</div>
+            </div>
 
-        <div class="event-log" id="eventLog">
-            <div class="event-item">📝 欢迎来到龟兔赛跑！</div>
+            <div id="gameStatus" style="text-align: center; margin: 20px 0; font-size: 22px; font-family: 'Fredoka One', cursive;"></div>
+
+            <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; flex-wrap: wrap;">
+                <button class="btn btn-success" id="btnMove" onclick="move()" disabled>🏃 前进</button>
+                <button class="btn" onclick="backToMenu()">🏠 返回菜单</button>
+            </div>
         </div>
     </div>
 
     <script>
         // 游戏状态
-        let selectedCharacter = null;
-        let gameStarted = false;
-        let gameOver = false;
-        
-        const turtlePos = { x: 50 };
-        const rabbitPos = { x: 50 };
-        const trackLength = 700; // 赛道长度
-        const finishLine = trackLength;
+        let gameState = {
+            selectedDifficulty: 'easy',
+            selectedCharacter: null,
+            gameStarted: false,
+            gameOver: false,
+            startTime: null,
+            elapsedTime: 0,
+            turtlePos: 50,
+            rabbitPos: 50,
+            isRabbitSleeping: false,
+            steps: 0,
+            playerWasBehind: false
+        };
+
+        // 游戏数据（本地存储）
+        let gameData = JSON.parse(localStorage.getItem('turtleGameData')) || {
+            totalGames: 0,
+            wins: 0,
+            bestTime: null,
+            achievements: [],
+            winStreak: 0
+        };
+
+        // 成就定义
+        const achievements = [
+            { id: 'first-win', icon: '🏆', name: '首次获胜', desc: '赢得第一场比赛' },
+            { id: 'speed-star', icon: '⚡', name: '速度之星', desc: '30秒内获胜' },
+            { id: 'persistence', icon: '🐢', name: '坚持不懈', desc: '选择乌龟获胜' },
+            { id: 'perfect-win', icon: '🎯', name: '完美胜利', desc: '20步内获胜' },
+            { id: 'win-streak', icon: '🔥', name: '连胜大师', desc: '连续获胜3场' },
+            { id: 'comeback', icon: '💪', name: '逆风翻盘', desc: '落后后获胜' },
+            { id: 'hard-win', icon: '👑', name: '困难征服者', desc: '困难模式获胜' },
+            { id: 'speed-demon', icon: '🚀', name: '极速恶魔', desc: '20秒内获胜' }
+        ];
+
+        // 难度配置
+        const difficultyConfig = {
+            easy: { rabbitSpeed: 30, sleepChance: 0.2, sleepDuration: [5, 10] },
+            normal: { rabbitSpeed: 45, sleepChance: 0.1, sleepDuration: [3, 6] },
+            hard: { rabbitSpeed: 55, sleepChance: 0.05, sleepDuration: [2, 4] }
+        };
 
         // DOM元素
+        const mainMenu = document.getElementById('mainMenu');
+        const gameArea = document.getElementById('gameArea');
         const turtle = document.getElementById('turtle');
         const rabbit = document.getElementById('rabbit');
-        const status = document.getElementById('status');
-        const progressTurtle = document.getElementById('progressTurtle');
-        const progressRabbit = document.getElementById('progressRabbit');
-        const turtlePct = document.getElementById('turtlePct');
-        const rabbitPct = document.getElementById('rabbitPct');
-        const eventLog = document.getElementById('eventLog');
-        const btnStart = document.getElementById('btnStart');
         const btnMove = document.getElementById('btnMove');
 
-        // 选择角色
-        function selectCharacter(char) {
-            if (gameStarted) return;
-            
-            selectedCharacter = char;
-            status.textContent = `你选择了${char === 'turtle' ? '🐢 乌龟' : '🐰 兔子'}！点击开始比赛`;
-            btnStart.disabled = false;
-            
-            // 高亮选中的角色
-            if (char === 'turtle') {
-                turtle.style.transform = 'scale(1.2)';
-                rabbit.style.transform = 'scale(1)';
-                btnTurtle.style.background = '#45a049';
-                btnRabbit.style.background = '#4CAF50';
-            } else {
-                turtle.style.transform = 'scale(1)';
-                rabbit.style.transform = 'scale(1.2)';
-                btnRabbit.style.background = '#45a049';
-                btnTurtle.style.background = '#4CAF50';
-            }
+        // 初始化
+        function init() {
+            updateStatsDisplay();
+            renderAchievements();
+        }
+
+        // 选择难度
+        function selectDifficulty(difficulty) {
+            gameState.selectedDifficulty = difficulty;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector(`[data-difficulty="${difficulty}"]`).classList.add('selected');
         }
 
         // 开始游戏
         function startGame() {
-            if (!selectedCharacter) {
-                status.textContent = '请先选择一个角色！';
-                return;
-            }
+            gameState.selectedCharacter = null;
+            gameState.gameStarted = false;
+            gameState.gameOver = false;
+            gameState.startTime = Date.now();
+            gameState.elapsedTime = 0;
+            gameState.turtlePos = 50;
+            gameState.rabbitPos = 50;
+            gameState.isRabbitSleeping = false;
+            gameState.steps = 0;
+            gameState.playerWasBehind = false;
 
-            gameStarted = true;
-            gameOver = false;
-            
-            // 重置位置
-            turtlePos.x = 50;
-            rabbitPos.x = 50;
-            updatePositions();
-            
-            status.textContent = '比赛开始！按空格键前进！';
-            btnStart.disabled = true;
-            btnMove.disabled = false;
-            document.getElementById('btnTurtle').disabled = true;
-            document.getElementById('btnRabbit').disabled = true;
+            mainMenu.classList.add('hidden');
+            gameArea.classList.remove('hidden');
 
-            logEvent('🏁 比赛开始！');
+            // 显示角色选择
+            const status = document.getElementById('gameStatus');
+            status.innerHTML = '选择你的角色：<button class="btn" onclick="selectCharacter("turtle")" style="margin: 0 10px;">🐢 乌龟</button><button class="btn" onclick="selectCharacter("rabbit")" style="margin: 0 10px;">🐰 兔子</button>';
 
-            // 如果选择兔子，启动AI
-            if (selectedCharacter === 'rabbit') {
-                startRabbitAI();
-            }
+            updateDisplay();
+            startTimer();
+            startRabbitAI();
         }
 
-        // 玩家移动
-        function move() {
-            if (!gameStarted || gameOver) return;
+        // 选择角色
+        function selectCharacter(char) {
+            if (gameState.gameStarted) return;
+            
+            gameState.selectedCharacter = char;
+            gameState.gameStarted = true;
+            btnMove.disabled = false;
 
-            if (selectedCharacter === 'turtle') {
-                // 乌龟移动慢但稳定
-                turtlePos.x += 20 + Math.random() * 10;
-                logEvent('🐢 乌龟稳步前进');
+            const status = document.getElementById('gameStatus');
+            status.textContent = `你选择了${char === 'turtle' ? '🐢 乌龟' : '🐰 兔子'}！按空格键前进`;
+        }
+
+        // 前进
+        function move() {
+            if (!gameState.gameStarted || gameState.gameOver) return;
+
+            gameState.steps++;
+
+            if (gameState.selectedCharacter === 'turtle') {
+                gameState.turtlePos += 20 + Math.random() * 10;
+                turtle.classList.add('moving');
+                setTimeout(() => turtle.classList.remove('moving'), 300);
             } else {
-                // 兔子移动快
-                rabbitPos.x += 40 + Math.random() * 20;
-                logEvent('🐰 兔子飞速前进！');
+                gameState.rabbitPos += 40 + Math.random() * 20;
+                rabbit.classList.add('moving');
+                setTimeout(() => rabbit.classList.remove('moving'), 300);
             }
 
-            updatePositions();
+            // 检查是否落后
+            if (gameState.selectedCharacter === 'turtle') {
+                if (gameState.turtlePos < gameState.rabbitPos - 50) {
+                    gameState.playerWasBehind = true;
+                }
+            }
+
+            updateDisplay();
             checkWin();
         }
 
-        // AI兔子逻辑
+        // 兔子AI
         function startRabbitAI() {
-            let sleepChance = 0;
-            let isSleeping = false;
+            const config = difficultyConfig[gameState.selectedDifficulty];
 
-            const aiInterval = setInterval(() => {
-                if (gameOver || selectedCharacter !== 'turtle') {
-                    clearInterval(aiInterval);
-                    return;
+            setInterval(() => {
+                if (!gameState.gameStarted || gameState.gameOver) return;
+
+                // 随机睡觉
+                if (!gameState.isRabbitSleeping && Math.random() < config.sleepChance) {
+                    gameState.isRabbitSleeping = true;
+                    rabbit.classList.add('sleeping');
+                    
+                    setTimeout(() => {
+                        gameState.isRabbitSleeping = false;
+                        rabbit.classList.remove('sleeping');
+                    }, config.sleepDuration[0] * 1000 + Math.random() * (config.sleepDuration[1] - config.sleepDuration[0]) * 1000);
                 }
 
-                // 随机决定是否睡觉
-                if (!isSleeping && Math.random() < 0.1) {
-                    isSleeping = true;
-                    sleepChance = Math.floor(Math.random() * 5) + 3;
-                    logEvent(`💤 兔子困了，要睡${sleepChance}秒`);
-                    status.textContent = '💤 兔子正在睡觉...';
+                // 移动
+                if (!gameState.isRabbitSleeping) {
+                    gameState.rabbitPos += config.rabbitSpeed;
                 }
 
-                if (isSleeping) {
-                    sleepChance--;
-                    if (sleepChance <= 0) {
-                        isSleeping = false;
-                        logEvent('⏰ 兔子睡醒了！');
-                        status.textContent = '继续比赛！';
-                    }
-                } else {
-                    // 兔子移动
-                    rabbitPos.x += 30 + Math.random() * 30;
-                    updatePositions();
-                    checkWin();
-                }
+                updateDisplay();
+                checkWin();
             }, 1000);
         }
 
-        // 更新位置
-        function updatePositions() {
-            turtle.style.left = turtlePos.x + 'px';
-            rabbit.style.left = rabbitPos.x + 'px';
+        // 更新显示
+        function updateDisplay() {
+            requestAnimationFrame(() => {
+                turtle.style.transform = `translateX(${gameState.turtlePos - 50}px)`;
+                rabbit.style.transform = `translateX(${gameState.rabbitPos - 50}px)`;
 
-            // 更新进度条
-            const turtlePct = Math.min(100, Math.floor((turtlePos.x - 50) / (finishLine - 50) * 100);
-            const rabbitPct = Math.min(100, Math.floor((rabbitPos.x - 50) / (finishLine - 50) * 100);
-            
-            progressTurtle.style.width = turtlePct + '%';
-            progressRabbit.style.width = rabbitPct + '%';
-            
-            document.getElementById('turtlePct').textContent = turtlePct + '%';
-            document.getElementById('rabbitPct').textContent = rabbitPct + '%';
+                const turtlePct = Math.min(100, Math.floor((gameState.turtlePos - 50) / 700 * 100));
+                const rabbitPct = Math.min(100, Math.floor((gameState.rabbitPos - 50) / 700 * 100));
+
+                document.getElementById('progressTurtle').style.width = turtlePct + '%';
+                document.getElementById('progressRabbit').style.width = rabbitPct + '%';
+                document.getElementById('turtlePct').textContent = turtlePct + '%';
+                document.getElementById('rabbitPct').textContent = rabbitPct + '%';
+            });
         }
 
         // 检查胜利
         function checkWin() {
+            const finishLine = 750;
             let winner = null;
 
-            if (turtlePos.x >= finishLine) {
-                winner = 'turtle';
-            } else if (rabbitPos.x >= finishLine) {
-                winner = 'rabbit';
-            }
+            if (gameState.turtlePos >= finishLine) winner = 'turtle';
+            else if (gameState.rabbitPos >= finishLine) winner = 'rabbit';
 
             if (winner) {
-                gameOver = true;
+                gameState.gameOver = true;
+                const playerWon = winner === gameState.selectedCharacter;
+                
+                gameState.elapsedTime = (Date.now() - gameState.startTime) / 1000;
+                
+                // 更新统计数据
+                gameData.totalGames++;
+                if (playerWon) {
+                    gameData.wins++;
+                    gameData.winStreak++;
+                    if (!gameData.bestTime || gameState.elapsedTime < gameData.bestTime) {
+                        gameData.bestTime = gameState.elapsedTime;
+                    }
+                } else {
+                    gameData.winStreak = 0;
+                }
+
+                // 检查成就
+                checkAchievements(winner, playerWon);
+                saveGameData();
+                updateStatsDisplay();
+                renderAchievements();
+
+                // 显示结果
+                const status = document.getElementById('gameStatus');
+                if (playerWon) {
+                    status.innerHTML = `🎉 恭喜你赢了！用时: ${gameState.elapsedTime.toFixed(1)}秒`;
+                    createConfetti();
+                } else {
+                    status.textContent = '😢 你输了，再试一次？';
+                }
+
                 btnMove.disabled = true;
-
-                if (winner === selectedCharacter) {
-                    status.textContent = '🎉 恭喜你赢了！';
-                    logEvent('🏆 ' + (winner === 'turtle' ? '乌龟' : '兔子') + '获胜！');
-                } else {
-                    status.textContent = '😢 你输了，下次加油！';
-                    logEvent('😢 ' + (winner === 'turtle' ? '乌龟' : '兔子') + '获胜！');
-                }
-
-                if (winner === 'turtle') {
-                    turtle.classList.add('moving');
-                } else {
-                    rabbit.classList.add('moving');
-                }
             }
         }
 
-        // 日志
-        function logEvent(msg) {
-            const div = document.createElement('div');
-            div.className = 'event-item';
-            div.textContent = msg;
-            eventLog.insertBefore(div, eventLog.firstChild);
-            
-            // 保持最近20条
-            while (eventLog.children.length > 20) {
-                eventLog.removeChild(eventLog.lastChild);
+        // 检查成就
+        function checkAchievements(winner, playerWon) {
+            if (!playerWon) return;
+
+            const newAchievements = [];
+
+            if (!gameData.achievements.includes('first-win')) {
+                newAchievements.push('first-win');
             }
+
+            if (gameState.elapsedTime < 30 && !gameData.achievements.includes('speed-star')) {
+                newAchievements.push('speed-star');
+            }
+
+            if (gameState.selectedCharacter === 'turtle' && !gameData.achievements.includes('persistence')) {
+                newAchievements.push('persistence');
+            }
+
+            if (gameState.steps <= 20 && !gameData.achievements.includes('perfect-win')) {
+                newAchievements.push('perfect-win');
+            }
+
+            if (gameData.winStreak >= 3 && !gameData.achievements.includes('win-streak')) {
+                newAchievements.push('win-streak');
+            }
+
+            if (gameState.playerWasBehind && !gameData.achievements.includes('comeback')) {
+                newAchievements.push('comeback');
+            }
+
+            if (gameState.selectedDifficulty === 'hard' && !gameData.achievements.includes('hard-win')) {
+                newAchievements.push('hard-win');
+            }
+
+            if (gameState.elapsedTime < 20 && !gameData.achievements.includes('speed-demon')) {
+                newAchievements.push('speed-demon');
+            }
+
+            gameData.achievements.push(...newAchievements);
+        }
+
+        // 计时器
+        function startTimer() {
+            setInterval(() => {
+                if (!gameState.gameStarted || gameState.gameOver) return;
+                const elapsed = (Date.now() - gameState.startTime) / 1000;
+                document.getElementById('gameTime').textContent = elapsed.toFixed(1) + 's';
+            }, 100);
+        }
+
+        // 创建Confetti
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#95e1d3', '#f38181'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // 更新统计显示
+        function updateStatsDisplay() {
+            document.getElementById('totalGames').textContent = gameData.totalGames;
+            document.getElementById('wins').textContent = gameData.wins;
+            document.getElementById('winRate').textContent = gameData.totalGames > 0 ? Math.round(gameData.wins / gameData.totalGames * 100) + '%' : '0%';
+            document.getElementById('bestTime').textContent = gameData.bestTime ? gameData.bestTime.toFixed(1) + 's' : '--';
+        }
+
+        // 渲染成就
+        function renderAchievements() {
+            const container = document.getElementById('achievementsList');
+            container.innerHTML = achievements.map(a => `
+                <div class="achievement-item ${gameData.achievements.includes(a.id) ? 'unlocked' : ''}">
+                    <div class="achievement-icon">${a.icon}</div>
+                    <div class="achievement-info">
+                        <div class="achievement-name">${a.name}</div>
+                        <div class="achievement-desc">${a.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 保存游戏数据
+        function saveGameData() {
+            localStorage.setItem('turtleGameData', JSON.stringify(gameData));
+        }
+
+        // 返回菜单
+        function backToMenu() {
+            gameArea.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+            document.querySelectorAll('.confetti').forEach(el => el.remove());
         }
 
         // 键盘控制
         document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && !btnMove.disabled) {
+            if (e.code === 'Space' && gameState.gameStarted && !gameState.gameOver) {
                 e.preventDefault();
                 move();
             }
@@ -410,14 +716,17 @@
         let touchStartY = 0;
         document.addEventListener('touchstart', (e) => {
             touchStartY = e.touches[0].clientY;
-        });
+        }, { passive: true });
 
         document.addEventListener('touchend', (e) => {
             const touchEndY = e.changedTouches[0].clientY;
-            if (touchEndY < touchStartY - 50 && !btnMove.disabled) {
+            if (touchEndY < touchStartY - 50 && gameState.gameStarted && !gameState.gameOver) {
                 move();
             }
-        });
+        }, { passive: true });
+
+        // 初始化游戏
+        init();
     </script>
 </body>
 </html>
